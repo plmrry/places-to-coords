@@ -5,12 +5,70 @@
     "name": "Paul Murray",
     "email": "paul.murray@nytimes.com"
   },
+  "type": "module",
+  "scripts": {
+    ".oxfmt": "oxfmt --write",
+    ".oxlint": "oxlint --fix --fix-dangerously",
+    "format": "pnpm .oxfmt && pnpm .oxlint"
+  },
   "dependencies": {
-    "@google/maps": "^0.4.3",
-    "@types/core-js": "^0.9.42",
-    "@types/node": "^8.0.19",
-    "dotenv": "^4.0.0",
-    "ts-node": "^3.3.0",
-    "typescript": "^2.4.2"
-  }
+    "@comark/react": "latest",
+    "@google/maps": "latest",
+    "@types/core-js": "latest",
+    "@types/node": "26",
+    "@vercel/analytics": "latest",
+    "@vercel/blob": "latest",
+    "@vercel/config": "latest",
+    "@vercel/connect": "latest",
+    "@vercel/functions": "latest",
+    "@vercel/oidc": "latest",
+    "@vercel/sandbox": "latest",
+    "@vercel/speed-insights": "latest",
+    "ai": "latest",
+    "case-anything": "latest",
+    "d3": "latest",
+    "dotenv": "latest",
+    "geist": "latest",
+    "ts-node": "latest",
+    "typescript": "latest",
+    "workflow": "latest",
+    "zod": "latest"
+  },
+  "devDependencies": {
+    "@types/d3": "latest",
+    "@types/react": "19",
+    "@types/react-dom": "19",
+    "eslint-plugin-perfectionist": "latest",
+    "oxfmt": "latest",
+    "oxlint": "latest",
+    "oxlint-tailwindcss": "latest",
+    "oxlint-tsgolint": "latest",
+    "portless": "latest",
+    "ts-morph": "latest",
+    "turbo": "latest"
+  },
+  "devEngines": {
+    "cpu": {
+      "name": "arm64"
+    },
+    "os": {
+      "name": "darwin",
+      "version": "27.x",
+      "onFail": "ignore"
+    },
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.x",
+      "onFail": "warn"
+    },
+    "runtime": {
+      "name": "node",
+      "version": "26.14.0",
+      "onFail": "warn"
+    }
+  },
+  "engines": {
+    "node": "26.14.0"
+  },
+  "packageManager": "pnpm@12.26.0"
 }

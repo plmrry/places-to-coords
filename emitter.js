@@ -1,16 +1,18 @@
 // @ts-check
 
 const _mapToCallback = function _mapToCallback(fn) {
-  return function(inputEmitter) {
+  return function (inputEmitter) {
     const outputEmitter = Emitter();
-    inputEmitter.addCallback(function(err, data) {
-      fn(err, data, outputEmitter.callCallbacks);
+    inputEmitter.addCallback(function (err, data) {
+      fn(err, data, (error, result) =>
+        outputEmitter.callCallbacks(error, result),
+      );
     });
     return outputEmitter;
-  }
-}
+  };
+};
 
-const Emitter = function Emitter(name) {
+const Emitter = function Emitter() {
   const callbacks = new Set();
   let _onEmpty = () => {};
   const emitter = {
@@ -18,17 +20,10 @@ const Emitter = function Emitter(name) {
       callbacks.add(cb);
       return emitter;
     },
-    removeCallback: function removeCallback(cb) {
-      callbacks.delete(cb);
-      if (callbacks.size === 0) {
-        _onEmpty();
-      }
-      return emitter;
-    },
     callCallbacks: function callCallbacks(err, data) {
-      callbacks.forEach(function(cb) {
+      callbacks.forEach(function (cb) {
         try {
-          cb(err, data)
+          cb(err, data);
         } catch (err2) {
           console.error(err2);
         }
@@ -39,17 +34,24 @@ const Emitter = function Emitter(name) {
       return fn(emitter);
     },
     mapToCallback: function mapToCallback(fn) {
-      return emitter.compose(_mapToCallback(fn))
+      return emitter.compose(_mapToCallback(fn));
     },
     onEmpty: function onEmpty(fn) {
       _onEmpty = fn;
       return emitter;
-    }
+    },
+    removeCallback: function removeCallback(cb) {
+      callbacks.delete(cb);
+      if (callbacks.size === 0) {
+        _onEmpty();
+      }
+      return emitter;
+    },
   };
   return emitter;
-}
+};
 
-Emitter['combineEmitters'] = function combine(input) {
+Emitter["combineEmitters"] = function combine(input) {
   const out = {};
   const count = Object.keys(input).length;
   const outEmitter = Emitter();
@@ -57,20 +59,20 @@ Emitter['combineEmitters'] = function combine(input) {
     if (Object.keys(out).length === count) {
       outEmitter.callCallbacks(null, out);
     }
-  }
-  Object.keys(input).forEach(function(key) {
+  };
+  Object.keys(input).forEach(function (key) {
     const emitter = input[key];
-    emitter.addCallback(function(err, data) {
+    emitter.addCallback(function (err, data) {
       if (err) return outEmitter.callCallbacks(err, null);
       out[key] = data;
       check();
-    })
+    });
   });
   return outEmitter;
-}
+};
 
 const throttleWith = (with$, max) => {
-  return input$ => {
+  return (input$) => {
     const output$ = Emitter();
     const pending = [];
     let active = 0;
@@ -78,21 +80,21 @@ const throttleWith = (with$, max) => {
       if (active < max) {
         const next = pending.pop();
         if (!next) return;
-        const { err, data } = next;
+        const { data, err } = next;
         active++;
         output$.callCallbacks(err, data);
       }
-    }
+    };
     input$.addCallback((err, data) => {
-      pending.push({ err, data })
+      pending.push({ data, err });
       check();
     });
-    with$.addCallback((err, data) => {
+    with$.addCallback((_err, _data) => {
       active--;
       check();
     });
     return output$;
-  }
-}
+  };
+};
 
-module.exports = { Emitter, throttleWith };
+export { Emitter, throttleWith };
