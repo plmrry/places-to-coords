@@ -21,7 +21,7 @@
     "types": ["node"],
     "useUnknownInCatchVariables": true
   },
-  "exclude": ["node_modules", ".archive"],
+  "exclude": ["node_modules", ".archive", "$archive-*"],
   "include": [
     "*.ts",
     "*.mts",
